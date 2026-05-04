@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crypto Toolkit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!--  HEADER  -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🔐</span>
+      <span class="logo-text">CryptoToolkit</span>
+    </div>
+    <nav class="nav">
+      <a href="#symmetric" class="nav-link">Symmetric</a>
+      <a href="#asymmetric" class="nav-link">RSA</a>
+      <a href="#encoding" class="nav-link">Encoding</a>
+      <a href="#hashing" class="nav-link">Hashing</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Security · Cryptography · Encoding</div>
+    <h1 class="hero-title">Crypto<br><span class="accent">Toolkit</span></h1>
+    <p class="hero-subtitle">Encrypt, decrypt, encode, decode, and hash — all in one place.</p>
+    <div class="hero-chips">
+      <span class="chip">AES</span><span class="chip">DES</span><span class="chip">3DES</span>
+      <span class="chip">RSA</span><span class="chip">Base64</span><span class="chip">SHA-256</span>
+      <span class="chip">SHA-512</span><span class="chip">Salted Hashing</span>
+    </div>
+  </div>
+</section>
+
+<!--  SECTION: SYMMETRIC -->
+<section class="tool-section" id="symmetric">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div>
+      <h2 class="section-title">Symmetric Encryption</h2>
+      <p class="section-desc">Encrypt and decrypt text using a shared secret key with AES, DES, or 3DES.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row-2">
+      <div class="field">
+        <label>Algorithm</label>
+        <div class="seg-group" id="sym-algo-group">
+          <button class="seg active" data-val="AES">AES</button>
+          <button class="seg" data-val="DES">DES</button>
+          <button class="seg" data-val="3DES">3DES</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Operation</label>
+        <div class="seg-group" id="sym-op-group">
+          <button class="seg active" data-val="encrypt">Encrypt</button>
+          <button class="seg" data-val="decrypt">Decrypt</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="sym-key">Secret Key</label>
+      <input type="text" id="sym-key" class="input" placeholder="Enter your secret key…" />
+    </div>
+
+    <div class="field">
+      <label for="sym-input">Input Text</label>
+      <textarea id="sym-input" class="textarea" rows="4" placeholder="Enter text to encrypt or ciphertext to decrypt…"></textarea>
+    </div>
+
+    <button class="btn-primary" onclick="runSymmetric()">
+      <span class="btn-icon">⚡</span> Run Operation
+    </button>
+
+    <div class="result-box" id="sym-result" style="display:none">
+      <div class="result-label">Result</div>
+      <div class="result-text" id="sym-result-text"></div>
+      <button class="copy-btn" onclick="copyResult('sym-result-text')">Copy</button>
+    </div>
+  </div>
+
+  <!-- Info card -->
+  <div class="info-card">
+    <h4>How it works</h4>
+    <p><strong>AES (Advanced Encryption Standard)</strong> — The gold-standard symmetric cipher using 256-bit keys and CBC mode. Used in TLS, disk encryption, VPNs.</p>
+    <p><strong>DES (Data Encryption Standard)</strong> — Older 56-bit key cipher (now considered insecure). Provided for educational purposes.</p>
+    <p><strong>3DES (Triple DES)</strong> — Applies DES three times with a 168-bit key for stronger security than plain DES.</p>
+  </div>
+</section>
+
+<!-- SECTION: RSA -->
+<section class="tool-section" id="asymmetric">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div>
+      <h2 class="section-title">Asymmetric Encryption — RSA</h2>
+      <p class="section-desc">Generate a key pair, then encrypt with the public key and decrypt with the private key.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <!-- Step 1: Generate Keys -->
+    <div class="step-header">Step 1 — Generate Key Pair</div>
+    <button class="btn-primary" onclick="generateRSAKeys()" id="rsa-gen-btn">
+      <span class="btn-icon">🔑</span> Generate RSA Keys
+    </button>
+    <div id="rsa-keys-block" style="display:none" class="row-2 mt-16">
+      <div class="field">
+        <label>Public Key</label>
+        <textarea id="rsa-pub" class="textarea mono" rows="6" placeholder="Public key will appear here…"></textarea>
+        <button class="copy-btn mt-4" onclick="copyResult('rsa-pub')">Copy Public Key</button>
+      </div>
+      <div class="field">
+        <label>Private Key</label>
+        <textarea id="rsa-priv" class="textarea mono" rows="6" placeholder="Private key will appear here…"></textarea>
+        <button class="copy-btn mt-4" onclick="copyResult('rsa-priv')">Copy Private Key</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Step 2: Encrypt/Decrypt -->
+    <div class="step-header">Step 2 — Encrypt / Decrypt</div>
+    <div class="field">
+      <label>Operation</label>
+      <div class="seg-group" id="rsa-op-group">
+        <button class="seg active" data-val="encrypt">Encrypt (with Public Key)</button>
+        <button class="seg" data-val="decrypt">Decrypt (with Private Key)</button>
+      </div>
+    </div>
+
+    <div id="rsa-pub-input-block" class="field">
+      <label for="rsa-pub-in">Public Key</label>
+      <textarea id="rsa-pub-in" class="textarea mono" rows="5" placeholder="Paste public key here…"></textarea>
+    </div>
+    <div id="rsa-priv-input-block" class="field" style="display:none">
+      <label for="rsa-priv-in">Private Key</label>
+      <textarea id="rsa-priv-in" class="textarea mono" rows="5" placeholder="Paste private key here…"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="rsa-text">Input Text</label>
+      <textarea id="rsa-text" class="textarea" rows="3" placeholder="Enter text to encrypt or ciphertext to decrypt…"></textarea>
+    </div>
+
+    <button class="btn-primary" onclick="runRSA()">
+      <span class="btn-icon">⚡</span> Run RSA Operation
+    </button>
+
+    <div class="result-box" id="rsa-result" style="display:none">
+      <div class="result-label">Result</div>
+      <div class="result-text mono" id="rsa-result-text"></div>
+      <button class="copy-btn" onclick="copyResult('rsa-result-text')">Copy</button>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <h4>How it works</h4>
+    <p><strong>RSA (Rivest–Shamir–Adleman)</strong> — An asymmetric algorithm based on the difficulty of factoring large integers. Two keys are generated: a public key (shared freely) for encryption and a private key (kept secret) for decryption. The 2048-bit key size used here provides strong modern security.</p>
+  </div>
+</section>
+
+<!--  SECTION: ENCODING  -->
+<section class="tool-section" id="encoding">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div>
+      <h2 class="section-title">Encoding &amp; Decoding</h2>
+      <p class="section-desc">Convert text to/from Base64, Hex, and URL encoding.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row-2">
+      <div class="field">
+        <label>Technique</label>
+        <div class="seg-group" id="enc-algo-group">
+          <button class="seg active" data-val="Base64">Base64</button>
+          <button class="seg" data-val="Hex">Hex</button>
+          <button class="seg" data-val="URL">URL</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Operation</label>
+        <div class="seg-group" id="enc-op-group">
+          <button class="seg active" data-val="encode">Encode</button>
+          <button class="seg" data-val="decode">Decode</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="enc-input">Input Text</label>
+      <textarea id="enc-input" class="textarea" rows="4" placeholder="Enter text to encode or encoded string to decode…"></textarea>
+    </div>
+
+    <button class="btn-primary" onclick="runEncoding()">
+      <span class="btn-icon">⚡</span> Run Operation
+    </button>
+
+    <div class="result-box" id="enc-result" style="display:none">
+      <div class="result-label">Result</div>
+      <div class="result-text mono" id="enc-result-text"></div>
+      <button class="copy-btn" onclick="copyResult('enc-result-text')">Copy</button>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <h4>How it works</h4>
+    <p><strong>Base64</strong> — Encodes binary data as ASCII text using 64 printable characters. Widely used in email, data URIs, and JSON payloads.</p>
+    <p><strong>Hex (Hexadecimal)</strong> — Represents each byte as two hex digits (0–9, a–f). Used in debugging, hashing output, and network protocols.</p>
+    <p><strong>URL Encoding</strong> — Converts special characters into percent-encoded form (%XX) so they are safe to include in URLs.</p>
+  </div>
+</section>
+
+<!-- SECTION: HASHING -->
+<section class="tool-section" id="hashing">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div>
+      <h2 class="section-title">Hashing</h2>
+      <p class="section-desc">Generate one-way cryptographic digests with SHA-256, SHA-512, or salted hashing.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>Algorithm</label>
+      <div class="seg-group" id="hash-algo-group">
+        <button class="seg active" data-val="SHA-256">SHA-256</button>
+        <button class="seg" data-val="SHA-512">SHA-512</button>
+        <button class="seg" data-val="Salted">Salted Hash</button>
+      </div>
+    </div>
+
+    <div class="field" id="salt-field" style="display:none">
+      <label for="hash-salt">Salt (leave blank to generate random salt)</label>
+      <input type="text" id="hash-salt" class="input mono" placeholder="Optional: enter a salt value…" />
+    </div>
+
+    <div class="field">
+      <label for="hash-input">Input Text</label>
+      <textarea id="hash-input" class="textarea" rows="4" placeholder="Enter text to hash…"></textarea>
+    </div>
+
+    <button class="btn-primary" onclick="runHashing()">
+      <span class="btn-icon">⚡</span> Compute Hash
+    </button>
+
+    <div class="result-box" id="hash-result" style="display:none">
+      <div class="result-label">Hash Output</div>
+      <div class="result-text mono" id="hash-result-text"></div>
+      <div id="hash-salt-display" style="display:none" class="salt-display">
+        <span class="salt-label">Salt used:</span>
+        <span class="mono" id="hash-salt-val"></span>
+      </div>
+      <button class="copy-btn" onclick="copyResult('hash-result-text')">Copy Hash</button>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <h4>How it works</h4>
+    <p><strong>SHA-256</strong> — Produces a 256-bit (64 hex chars) digest. Part of the SHA-2 family; used in Bitcoin, TLS certificates, and password hashing.</p>
+    <p><strong>SHA-512</strong> — Produces a 512-bit (128 hex chars) digest. Stronger and preferred for sensitive applications.</p>
+    <p><strong>Salted Hashing</strong> — Prepends a random value (salt) to the input before hashing. Prevents rainbow table and dictionary attacks, as identical passwords will produce different hashes.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="logo-text">🔐 CryptoToolkit</span>
+    <span class="footer-note">Built with Python · Flask · pycryptodome</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
